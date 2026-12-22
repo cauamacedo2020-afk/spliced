@@ -366,6 +366,13 @@ impl Server {
             let _ = std::fs::remove_file(&path);
             let listener = std::os::unix::net::UnixListener::bind(&path)
                 .map_err(|error| could_not(&shown, &error))?;
+            // Only this user may connect: the default mode follows the
+            // umask and could leave the socket open to other local users.
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))
+                    .map_err(|error| could_not(&shown, &error))?;
+            }
             server.socket = Some(path);
             server.listeners.push(
                 json::serve_unix(listener, door.clone())

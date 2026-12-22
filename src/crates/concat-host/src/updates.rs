@@ -267,9 +267,9 @@ pub fn installed_as() -> Result<PackageKind, Fixed> {
             linux_kind(
                 std::env::var_os("APPIMAGE").is_some(),
                 std::env::var_os("FLATPAK_ID").is_some(),
-                Path::new("/var/lib/dpkg/info/concat.list").exists(),
-                pacman_has_concat(),
-                rpm_has_concat(),
+                Path::new("/var/lib/dpkg/info/spliced.list").exists(),
+                pacman_has_spliced(),
+                rpm_has_spliced(),
             )
         } else {
             Err(Fixed::Store)
@@ -325,25 +325,25 @@ fn linux_kind(
     }
 }
 
-/// Whether pacman's database lists the `concat` package: a folder named
-/// `concat-<version>-<release>` under its local store.
-fn pacman_has_concat() -> bool {
+/// Whether pacman's database lists the `spliced` package: a folder named
+/// `spliced-<version>-<release>` under its local store.
+fn pacman_has_spliced() -> bool {
     std::fs::read_dir("/var/lib/pacman/local").is_ok_and(|entries| {
         entries.flatten().any(|entry| {
             let name = entry.file_name();
             let name = name.to_string_lossy();
-            name.strip_prefix("concat-")
+            name.strip_prefix("spliced-")
                 .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
         })
     })
 }
 
-/// Whether the RPM database lists `concat`. Asked of `rpm` itself, and only
+/// Whether the RPM database lists `spliced`. Asked of `rpm` itself, and only
 /// where there is a database to ask about.
-fn rpm_has_concat() -> bool {
+fn rpm_has_spliced() -> bool {
     Path::new("/var/lib/rpm").exists()
         && Command::new("rpm")
-            .args(["-q", "concat"])
+            .args(["-q", "spliced"])
             .output()
             .is_ok_and(|output| output.status.success())
 }
@@ -412,6 +412,35 @@ pub fn package_from_manifest(
     })
 }
 
+/// The Ed25519 public key, base64, that release manifests are signed with,
+/// or None while releases carry no signature. Once a key is set here, a
+/// manifest is only read when `manifest.json.sig` beside it holds a
+/// signature by that key over the manifest's exact bytes, so a release
+/// published by whoever holds the repository alone is refused unless it
+/// was also signed with the offline private key.
+pub const MANIFEST_PUBLIC_KEY: Option<&str> = None;
+
+/// Where a release's manifest signature is.
+pub fn manifest_signature_url(tag: &str) -> String {
+    format!("{}.sig", manifest_url(tag))
+}
+
+/// Checks that `signature` (base64, as the `.sig` file holds it) is
+/// `key`'s (base64) Ed25519 signature over `manifest`.
+pub fn verify_manifest_signature(manifest: &[u8], signature: &str, key: &str) -> Result<(), String> {
+    use base64::Engine as _;
+    let decode = |text: &str, what: &str| {
+        base64::engine::general_purpose::STANDARD
+            .decode(text.trim())
+            .map_err(|_| format!("{what} is not base64"))
+    };
+    let key = decode(key, "the manifest signing key")?;
+    let signature = decode(signature, "the manifest signature")?;
+    ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, &key)
+        .verify(manifest, &signature)
+        .map_err(|_| "the release manifest is not signed by Spliced's release key".to_owned())
+}
+
 /// Where a release's manifest is.
 pub fn manifest_url(tag: &str) -> String {
     format!("https://github.com/{REPO}/releases/download/{tag}/manifest.json")
@@ -419,8 +448,14 @@ pub fn manifest_url(tag: &str) -> String {
 
 /// The package of `kind` for this machine in `release`, from its manifest.
 pub fn fetch_package(release: &Release, kind: PackageKind) -> Result<Package, String> {
+    let manifest = get_text(&manifest_url(&release.tag))?;
+    if let Some(key) = MANIFEST_PUBLIC_KEY {
+        let signature = get_text(&manifest_signature_url(&release.tag))
+            .map_err(|error| format!("the release manifest's signature could not be read: {error}"))?;
+        verify_manifest_signature(manifest.as_bytes(), &signature, key)?;
+    }
     package_from_manifest(
-        &get_text(&manifest_url(&release.tag))?,
+        &manifest,
         std::env::consts::OS,
         std::env::consts::ARCH,
         kind,
@@ -903,7 +938,7 @@ mod tests {
         }
         assert_eq!(
             manifest_url("v0.2.6"),
-            "https://github.com/jub0t/Concat/releases/download/v0.2.6/manifest.json"
+            "https://github.com/cauamacedo2020-afk/spliced/releases/download/v0.2.6/manifest.json"
         );
     }
 

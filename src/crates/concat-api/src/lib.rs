@@ -759,6 +759,7 @@ impl Api {
     /// [`Request::ProjectClose`].
     pub fn close(&mut self, path: &str, save: bool) -> Result<(), ApiError> {
         if save {
+            self.project_writable(path)?;
             self.save(path, None)?;
         }
         let closed = self
@@ -785,7 +786,18 @@ impl Api {
 
     /// [`Request::ProjectSave`].
     pub fn save(&mut self, path: &str, name: Option<&str>) -> Result<(), ApiError> {
+        self.project_writable(path)?;
         self.session_mut(path)?.save(name).map_err(ApiError::failed)
+    }
+
+    /// The open project at `path` as somewhere this API may write. Opening
+    /// a project reads it, so a project outside the roots can be opened;
+    /// anything that then writes into its folder - a save, a close that
+    /// saves, a reverse, a spoken line, a frozen frame - is held to the
+    /// roots like every other write.
+    fn project_writable(&self, path: &str) -> Result<(), ApiError> {
+        let folder = self.session(path)?.path().to_owned();
+        self.writable(&folder)
     }
 
     /// [`Request::EditApply`].
@@ -1621,6 +1633,7 @@ impl Api {
         if text.trim().is_empty() {
             return Err(ApiError::invalid("there is no text to read"));
         }
+        self.project_writable(path)?;
         let project = self.session(path)?.path().to_owned();
         let request = concat_speech::tts::SpeakRequest {
             model_id: model,
@@ -1696,6 +1709,7 @@ impl Api {
         time: f64,
         duration: Option<f64>,
     ) -> Result<EditorView, ApiError> {
+        self.project_writable(path)?;
         let (item, still) = {
             let session = self.session(path)?;
             let clip = facts(&session.document(), clip_id)?;
@@ -1769,6 +1783,7 @@ impl Api {
     /// its in-point, and its length at its rate - written backwards on the
     /// scheduler's background lane, as the window's Reverse does.
     fn reverse(&mut self, path: &str, clip_id: &str) -> Result<Started, ApiError> {
+        self.project_writable(path)?;
         if self.reversers.is_busy() {
             return Err(ApiError::failed("a reverse is already running"));
         }
@@ -3895,6 +3910,75 @@ mod tests {
             height: Some(9),
         }));
         assert_eq!(refused.code, ErrorCode::Invalid);
+    }
+
+    #[test]
+    fn a_project_opened_outside_the_roots_cannot_be_written() {
+        let (mut api, scratch, _events) = api();
+        let allowed = scratch.path().join("allowed");
+        let elsewhere = scratch.path().join("elsewhere");
+        std::fs::create_dir_all(&allowed).expect("allowed");
+        std::fs::create_dir_all(&elsewhere).expect("elsewhere");
+        // Made while nothing is confined, then opened once the roots are set.
+        ok(api.dispatch(Request::ProjectCreate {
+            location: elsewhere.to_string_lossy().into_owned(),
+            name: "Out".to_owned(),
+            video: None,
+        }));
+        let outside = elsewhere.join("Out").to_string_lossy().into_owned();
+        ok(api.dispatch(Request::ProjectClose {
+            path: outside.clone(),
+            save: false,
+        }));
+        api.restrict_writes_to(vec![allowed.clone()]);
+        ok(api.dispatch(Request::ProjectOpen {
+            path: outside.clone(),
+        }));
+        let before = std::fs::read(concat_host::session::document_path(Path::new(&outside))).ok();
+
+        let refused = err(api.dispatch(Request::ProjectSave {
+            path: outside.clone(),
+            name: None,
+        }));
+        assert_eq!(refused.code, ErrorCode::Refused);
+        let refused = err(api.dispatch(Request::ProjectClose {
+            path: outside.clone(),
+            save: true,
+        }));
+        assert_eq!(refused.code, ErrorCode::Refused);
+        let refused = err(api.dispatch(Request::ClipsReverse {
+            path: outside.clone(),
+            clip_id: "none".to_owned(),
+        }));
+        assert_eq!(refused.code, ErrorCode::Refused);
+        let refused = err(api.dispatch(Request::SpeechSpeak {
+            path: outside.clone(),
+            text: "hello".to_owned(),
+            model: "none".to_owned(),
+            voice: 0,
+            speed: None,
+        }));
+        assert_eq!(refused.code, ErrorCode::Refused);
+        let after = std::fs::read(concat_host::session::document_path(Path::new(&outside))).ok();
+        assert_eq!(before, after, "nothing written outside the roots");
+
+        // Closing without saving writes nothing, so it is still allowed.
+        ok(api.dispatch(Request::ProjectClose {
+            path: outside.clone(),
+            save: false,
+        }));
+
+        // A project under the roots still saves.
+        let inside = allowed.to_string_lossy().into_owned();
+        ok(api.dispatch(Request::ProjectCreate {
+            location: inside.clone(),
+            name: "In".to_owned(),
+            video: None,
+        }));
+        ok(api.dispatch(Request::ProjectSave {
+            path: format!("{inside}/In"),
+            name: None,
+        }));
     }
 
     #[test]

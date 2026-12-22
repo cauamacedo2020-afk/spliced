@@ -87,9 +87,73 @@ fn drawing_of(path: &Path, metadata: &std::fs::Metadata) -> PathBuf {
     metadata.len().hash(&mut hasher);
     metadata.modified().ok().hash(&mut hasher);
     LONG_SIDE.to_bits().hash(&mut hasher);
-    std::env::temp_dir()
-        .join("concat-svg")
-        .join(format!("{:016x}.png", hasher.finish()))
+    cache_dir().join(format!("{:016x}.png", hasher.finish()))
+}
+
+/// Where drawings are kept: a folder of this user's own under the app's
+/// cache folder, made readable by this user only. The shared temporary
+/// folder is the fallback only when no cache folder can be found, and even
+/// then the folder is this user's and private.
+fn cache_dir() -> PathBuf {
+    let base = user_cache_base().unwrap_or_else(std::env::temp_dir);
+    let dir = base.join("spliced").join("svg");
+    let _ = std::fs::create_dir_all(&dir);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
+    }
+    dir
+}
+
+/// The current user's cache folder, by each system's convention.
+fn user_cache_base() -> Option<PathBuf> {
+    let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    if cfg!(target_os = "macos") {
+        var("HOME").map(|home| home.join("Library").join("Caches"))
+    } else if cfg!(windows) {
+        var("LOCALAPPDATA")
+    } else {
+        var("XDG_CACHE_HOME")
+            .filter(|dir| dir.is_absolute())
+            .or_else(|| var("HOME").map(|home| home.join(".cache")))
+    }
+}
+
+/// The file `href` names, if it is a relative path that, once resolved,
+/// stays inside `root`, the SVG's folder. Absolute paths, URLs and
+/// anything that climbs out with `..` or a link are refused.
+fn confined_image(href: &str, root: Option<&Path>) -> Option<PathBuf> {
+    let root = root?.canonicalize().ok()?;
+    let given = Path::new(href);
+    if href.contains("://") || given.is_absolute() || given.has_root() {
+        return None;
+    }
+    let path = root.join(given).canonicalize().ok()?;
+    path.starts_with(&root).then_some(path)
+}
+
+/// The kind of picture `data` holds, by its first bytes, or by the
+/// extension for SVG text.
+fn image_format(path: &Path, data: &[u8]) -> Option<&'static str> {
+    if data.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("png")
+    } else if data.starts_with(&[0xff, 0xd8, 0xff]) {
+        Some("jpeg")
+    } else if data.starts_with(b"GIF8") {
+        Some("gif")
+    } else if data.len() >= 12 && &data[..4] == b"RIFF" && &data[8..12] == b"WEBP" {
+        Some("webp")
+    } else if path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("svg"))
+        || data.windows(4).take(1024).any(|w| w == b"<svg")
+    {
+        Some("svg")
+    } else {
+        None
+    }
 }
 
 /// The SVG in `bytes`, drawn with its long side at [`LONG_SIDE`], as a PNG.
@@ -102,6 +166,29 @@ fn draw(bytes: &[u8], folder: Option<&Path>) -> std::result::Result<Vec<u8>, Str
         resources_dir: folder.map(Path::to_path_buf),
         ..resvg::usvg::Options::default()
     };
+    // A picture the SVG names is read only from the SVG's own folder (and
+    // what is under it): an SVG from someone else must not show a picture
+    // from anywhere else on the machine.
+    let root = folder.map(Path::to_path_buf);
+    options.image_href_resolver.resolve_string = Box::new(move |href, opts| {
+        let Some(path) = confined_image(href, root.as_deref()) else {
+            log::warn!("'{href}' is outside the SVG's folder or not a picture path. Skipped.");
+            return None;
+        };
+        let data = match std::fs::read(&path) {
+            Ok(data) => data,
+            Err(_) => return None,
+        };
+        use resvg::usvg::ImageKind;
+        match image_format(&path, &data) {
+            Some("png") => Some(ImageKind::PNG(std::sync::Arc::new(data))),
+            Some("jpeg") => Some(ImageKind::JPEG(std::sync::Arc::new(data))),
+            Some("gif") => Some(ImageKind::GIF(std::sync::Arc::new(data))),
+            Some("webp") => Some(ImageKind::WEBP(std::sync::Arc::new(data))),
+            Some("svg") => resvg::usvg::Tree::from_data(&data, opts).ok().map(ImageKind::SVG),
+            _ => None,
+        }
+    });
     options.fontdb_mut().load_system_fonts();
     let tree = resvg::usvg::Tree::from_data(bytes, &options)
         .map_err(|error| format!("not an SVG Concat can read: {error}"))?;
@@ -182,6 +269,60 @@ mod tests {
         assert_eq!(leftovers, 0, "no half-written drawing is left behind");
         let _ = std::fs::remove_file(&drawings[0]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A picture outside the SVG's folder - named by `..` or by an
+    /// absolute path - is not read: the SVG draws without it.
+    #[test]
+    fn a_picture_outside_the_svg_folder_is_not_read() {
+        let base = std::env::temp_dir().join(format!("concat-svg-outside-{}", std::process::id()));
+        let dir = base.join("inside");
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut dot = resvg::tiny_skia::Pixmap::new(4, 4).unwrap();
+        dot.fill(resvg::tiny_skia::Color::from_rgba8(255, 0, 0, 255));
+        std::fs::write(base.join("secret.png"), dot.encode_png().unwrap()).unwrap();
+        let absolute = base.join("secret.png").to_string_lossy().into_owned();
+        for (n, href) in ["../secret.png".to_owned(), absolute].into_iter().enumerate() {
+            let svg = dir.join(format!("outside-{n}.svg"));
+            std::fs::write(
+                &svg,
+                format!(
+                    r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100"><image x="0" y="0" width="100" height="100" xlink:href="{href}"/></svg>"#
+                ),
+            )
+            .unwrap();
+            let drawn = readable(&svg).unwrap();
+            let pixmap = resvg::tiny_skia::Pixmap::decode_png(&std::fs::read(&drawn).unwrap())
+                .expect("a whole PNG");
+            let middle = pixmap.pixel(1920, 1920).expect("inside");
+            assert_ne!(
+                (middle.red(), middle.green(), middle.blue(), middle.alpha()),
+                (255, 0, 0, 255),
+                "{href} was read from outside the SVG's folder"
+            );
+            let _ = std::fs::remove_file(&drawn);
+        }
+        let root = dir.canonicalize().unwrap();
+        assert!(confined_image("../secret.png", Some(&root)).is_none());
+        assert!(confined_image("dot.png", None).is_none());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// Drawings live in this user's own cache folder, not in the shared
+    /// temporary folder, and only this user can open it.
+    #[test]
+    fn drawings_are_kept_in_a_private_cache_folder() {
+        let dir = cache_dir();
+        assert!(dir.ends_with("spliced/svg"), "{}", dir.display());
+        if user_cache_base().is_some() {
+            assert!(!dir.starts_with(std::env::temp_dir()) || cfg!(windows), "{}", dir.display());
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(&dir).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o700);
+        }
     }
 
     /// A picture the SVG places by a path relative to itself is drawn:
