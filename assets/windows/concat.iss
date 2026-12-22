@@ -1,12 +1,12 @@
-; Concat's Windows installer.
+; Spliced's Windows installer.
 ;
 ; Built by build-app.yml with Inno Setup from the staged folder the .msi
 ; is also made of, so the two ship the same files; this is the one a
-; person double-clicks, and it puts Concat in the Start menu and can take
+; person double-clicks, and it puts Spliced in the Start menu and can take
 ; it out again. Everything it needs is handed in on the command line:
 ;
 ;   iscc /DVersion=0.2.14 /DArch=x64compatible /DSuffix=x86_64 ^
-;        /DStage=C:\...\stage\Concat-0.2.14-windows-x86_64 /DOut=C:\...\stage ^
+;        /DStage=C:\...\stage\Spliced-0.2.14-windows-x86_64 /DOut=C:\...\stage ^
 ;        assets\windows\concat.iss
 ;
 ; Arch is Inno's own word for the machine: x64compatible for the x86_64
@@ -32,23 +32,23 @@
 [Setup]
 ; One id for the life of the product, so an install over an older one is
 ; an upgrade and not a second copy.
-AppId={{7B1E5C3A-3B9E-4F0B-9C6D-2F1D0C0A0C47}
-AppName=Concat
+AppId={{5D1C9A72-4E86-4B3F-A1E0-7C2B8F4D6A19}
+AppName=Spliced
 AppVersion={#Version}
-AppVerName=Concat {#Version}
-AppPublisher=Concat contributors
-AppPublisherURL=https://github.com/jub0t/Concat
-AppSupportURL=https://github.com/jub0t/Concat/issues
-AppUpdatesURL=https://github.com/jub0t/Concat/releases
-DefaultDirName={autopf}\Concat
-DefaultGroupName=Concat
+AppVerName=Spliced {#Version}
+AppPublisher=Spliced contributors
+AppPublisherURL=https://github.com/cauamacedo2020-afk/spliced
+AppSupportURL=https://github.com/cauamacedo2020-afk/spliced/issues
+AppUpdatesURL=https://github.com/cauamacedo2020-afk/spliced/releases
+DefaultDirName={autopf}\Spliced
+DefaultGroupName=Spliced
 DisableProgramGroupPage=yes
 LicenseFile=..\..\LICENSE
 OutputDir={#Out}
-OutputBaseFilename=Concat-{#Version}-windows-{#Suffix}-setup
-SetupIconFile=..\icons\concat.ico
-UninstallDisplayIcon={app}\concat.ico
-UninstallDisplayName=Concat
+OutputBaseFilename=Spliced-{#Version}-windows-{#Suffix}-setup
+SetupIconFile=..\icons\spliced.ico
+UninstallDisplayIcon={app}\spliced.ico
+UninstallDisplayName=Spliced
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -106,25 +106,25 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\icons\concat.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\icons\spliced.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Concat"; Filename: "{app}\concat.exe"; IconFilename: "{app}\concat.ico"
+Name: "{autoprograms}\Spliced"; Filename: "{app}\spliced.exe"; IconFilename: "{app}\spliced.ico"
 ; The way in when a graphics driver draws the window as coloured squares:
 ; it turns off Settings > General > Draw on the GPU, which that window hides.
-Name: "{autoprograms}\Concat (safe graphics)"; Filename: "{app}\concat.exe"; Parameters: "--software"; IconFilename: "{app}\concat.ico"
-Name: "{autodesktop}\Concat"; Filename: "{app}\concat.exe"; IconFilename: "{app}\concat.ico"; Tasks: desktopicon
+Name: "{autoprograms}\Spliced (safe graphics)"; Filename: "{app}\spliced.exe"; Parameters: "--software"; IconFilename: "{app}\spliced.ico"
+Name: "{autodesktop}\Spliced"; Filename: "{app}\spliced.exe"; IconFilename: "{app}\spliced.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\concat.exe"; Description: "{cm:LaunchProgram,Concat}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\spliced.exe"; Description: "{cm:LaunchProgram,Spliced}"; Flags: nowait postinstall skipifsilent
 
 [CustomMessages]
 ; In English for every language: the vendored translations stay verbatim.
-RemoveLocalData=Remove Concat's downloaded models, caches and logs as well?%n%n%1%n%nYour settings are kept.
-RemoveLocalDataFailed=Could not remove all of Concat's local data:%n%n%1%n%nSome files may be in use. You can delete this folder manually.
+RemoveLocalData=Remove Spliced's downloaded models, caches and logs as well?%n%n%1%n%nYour settings are kept.
+RemoveLocalDataFailed=Could not remove all of Spliced's local data:%n%n%1%n%nSome files may be in use. You can delete this folder manually.
 
 [Code]
-// The models, caches and logs live in %LOCALAPPDATA%\app.concat.editor
+// The models, caches and logs live in %LOCALAPPDATA%\app.spliced.editor
 // (IDENTIFIER in concat-host's dirs.rs), apart from the program, and can
 // run to gigabytes (#850). Offer to take them out too, No by default, and
 // never in a silent uninstall. The settings in %APPDATA% stay.
@@ -134,7 +134,7 @@ var
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    DataDir := ExpandConstant('{localappdata}\app.concat.editor');
+    DataDir := ExpandConstant('{localappdata}\app.spliced.editor');
     if (not UninstallSilent) and DirExists(DataDir) then
       if SuppressibleMsgBox(FmtMessage(CustomMessage('RemoveLocalData'), [DataDir]),
           mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then

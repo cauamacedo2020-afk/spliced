@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.crumpled-paper"
+name = "Crumpled Paper"
+kind = "effect"
+category = "Retro"
+shelves = ["Retro & Film"]
+order = 5
+intensity = "amount"
+description = "Crumpled white paper laid over the picture: soft ridges and shadowed creases drifting slowly, like a sheet that was balled up and flattened again."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+
+[[param]]
+key = "scale"
+label = "Crease Scale"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 45
+
+[[param]]
+key = "speed"
+label = "Movement"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 15
+
+[wgsl]
+entry = "effect.wgsl"

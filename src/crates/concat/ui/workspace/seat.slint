@@ -573,8 +573,8 @@ export component Seat inherits Rectangle {
         border-color: Theme.accent;
 
         animate x, y, width, height {
-            duration: 90ms;
-            easing: cubic-bezier(0.4, 0, 0.2, 1);
+            duration: Theme.motion-fast;
+            easing: Theme.motion-ease;
         }
     }
 }

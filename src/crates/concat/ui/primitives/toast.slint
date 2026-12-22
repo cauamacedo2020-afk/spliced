@@ -58,7 +58,7 @@ component NoticeAction inherits Rectangle {
     height: 24px;
     border-radius: Theme.r-sm;
     background: touch.has-hover ? Theme.field : transparent;
-    animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     word := Text {
         x: 8px;
@@ -216,11 +216,12 @@ export component ToastLayer inherits Rectangle {
         // gone once it has faded, so its TouchArea is gone with it.
         visible: root.data.message != "" && self.opacity > 0;
 
-        // Out is slower than in: a notice arriving should catch the eye, and
-        // one leaving should not.
+        // In on the open timing, out on the faster close timing
+        // (Theme.motion-open / motion-close): a notice arriving should catch
+        // the eye, and one leaving should not linger.
         animate y, opacity {
-            duration: root.shown ? 260ms : 420ms;
-            easing: ease-out;
+            duration: root.shown ? Theme.motion-open : Theme.motion-close;
+            easing: Theme.motion-ease;
         }
 
         // Slint reaches the clipboard through a TextInput and nothing else, so

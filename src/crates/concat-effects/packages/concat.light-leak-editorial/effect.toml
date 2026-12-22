@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.light-leak-editorial"
+name = "Editorial Light Leak"
+kind = "effect"
+category = "Light"
+shelves = ["Film", "Featured"]
+order = 9
+intensity = "amount"
+description = "Cinema light leak for editorial cuts: a broad band of light sweeping in from one edge with soft streaks, warm, neutral or cool, breathing slowly."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 55
+
+[[param]]
+key = "speed"
+label = "Speed"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 25
+
+[[param]]
+key = "tone"
+label = "Tone"
+type = "enum"
+values = [0, 1, 2]
+labels = ["Warm", "Neutral", "Cool"]
+min = 0
+max = 2
+step = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"

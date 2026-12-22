@@ -134,7 +134,7 @@ component CaptionStyleTile inherits Rectangle {
         border-radius: Theme.r;
         border-width: root.picked ? 2px : 1px;
         border-color: root.picked ? Theme.accent : touch.has-hover ? Theme.fg-dim : Theme.line;
-        animate border-color { duration: 100ms; }
+        animate border-color { duration: Theme.motion-fast; }
     }
 
     Text {

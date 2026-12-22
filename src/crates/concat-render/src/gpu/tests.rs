@@ -1936,6 +1936,9 @@ fn a_scene_linear_pass_mixes_by_intensity_in_light() {
     assert!(near(got, [0.4, 0.4, 0.4, 1.0], 0.004), "{got:?}");
 }
 
+/// Looks that are meant to clip: Spliced's two-tone threshold.
+const TWO_TONE_LOOKS: &[&str] = &["concat.editorial-threshold"];
+
 /// No look clips: a highlight four times SDR white comes out of every
 /// built-in look drawn in the display space brighter than white does, as
 /// light that went in brighter should.
@@ -1951,6 +1954,11 @@ fn every_look_carries_a_highlight_past_white() {
             .as_ref()
             .is_some_and(|wgsl| wgsl.space == concat_effects::Space::Display);
         if !display {
+            continue;
+        }
+        // Spliced: a threshold look presses the picture into two tones on
+        // purpose, so white and anything brighter both come out as paper.
+        if TWO_TONE_LOOKS.contains(&package.id()) {
             continue;
         }
         let pass = package.trial_pass().expect("a shader");

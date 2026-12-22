@@ -5,7 +5,7 @@
 # instruction an older CPU lacks all used to reach a release unnoticed.
 #
 #   smoke-linux.sh [--sde SDE64] DIR
-#       The staged folder (DIR/concat beside DIR/lib), on this machine:
+#       The staged folder (DIR/spliced beside DIR/lib), on this machine:
 #       every library resolves from the folder alone; `concat --version`
 #       exits 0; `concat --smoke` (start-up through the first frame of the
 #       window, then out) and `concat --smoke-export` (a project of a
@@ -64,7 +64,7 @@ host() {
   if [ "${1:-}" = "--sde" ]; then sde=$2; shift 2; fi
   [ $# -eq 1 ] || { echo "usage: $0 [--sde SDE64] DIR" >&2; exit 2; }
   dir=$(cd "$1" && pwd)
-  local bin="$dir/concat"
+  local bin="$dir/spliced"
   [ -x "$bin" ] || fail "$bin is not there"
 
   # The build's own environment points at the FFmpeg it linked; the
@@ -156,10 +156,10 @@ inside() {
     "$deb" xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers fonts-dejavu-core > /dev/null
 
   say "concat --version (the package)"
-  HOME=$(fresh_home) expect_ok "concat --version from the .deb" 60 concat --version
+  HOME=$(fresh_home) expect_ok "spliced --version from the .deb" 60 spliced --version
   say "concat --smoke (the package)"
   HOME=$(fresh_home) expect_ok "concat --smoke from the .deb" 180 \
-    xvfb-run -a -s "-screen 0 1920x1080x24" concat --smoke
+    xvfb-run -a -s "-screen 0 1920x1080x24" spliced --smoke
 
   # No FUSE in a container: the AppImage unpacks itself and runs.
   export APPIMAGE_EXTRACT_AND_RUN=1

@@ -1,0 +1,5 @@
+# Spliced brand constants.
+name = "Spliced"
+slug = "spliced"
+identifier = "app.spliced.editor"
+repo = "cauamacedo2020-afk/spliced"

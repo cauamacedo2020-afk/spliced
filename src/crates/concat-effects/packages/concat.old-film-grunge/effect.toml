@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.old-film-grunge"
+name = "Old Film Grunge"
+kind = "effect"
+category = "Film"
+shelves = ["Retro & Film"]
+order = 4
+intensity = "amount"
+description = "Grunge film overlay: monochrome aged stock with heavy grain, vertical scratches that jump every few frames, dust specks, lamp flicker and dark worn edges."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 65
+
+[[param]]
+key = "scratches"
+label = "Scratches"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 55
+
+[[param]]
+key = "flicker"
+label = "Flicker"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[wgsl]
+entry = "effect.wgsl"

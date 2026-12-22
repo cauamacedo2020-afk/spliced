@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.editorial-threshold"
+name = "Editorial Threshold"
+kind = "filter"
+category = "Black & White"
+shelves = ["Featured"]
+order = 3
+intensity = "threshold"
+description = "High-contrast editorial photocopy: the picture pressed into pure ink black and paper white, with a little toner speckle."
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[[param]]
+key = "softness"
+label = "Softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 6
+
+[[param]]
+key = "grain"
+label = "Toner Grain"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 25
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

@@ -49,7 +49,7 @@ component Tab inherits Rectangle {
         : touch.has-hover ? Theme.field
         : Colors.transparent;
 
-    animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     // squares off the bottom corners the radius above rounded
     Rectangle {
@@ -395,7 +395,7 @@ export component TimelineTabs inherits Rectangle {
             border-radius: Theme.r-xs;
             background: plus.has-hover ? Theme.field : Colors.transparent;
 
-            animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+            animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
             Icon {
                 x: (parent.width - self.width) / 2;

@@ -54,7 +54,7 @@ component EasePreview inherits Rectangle {
         // Brighter under the pointer, so the row reads as the thing that plays
         // rather than looking broken while it sits still.
         background: hover.has-hover ? Theme.fg : Theme.fg-dim;
-        animate background { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        animate background { duration: Theme.motion-close; easing: Theme.motion-ease; }
     }
 
     hover := TouchArea {

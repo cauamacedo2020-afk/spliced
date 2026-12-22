@@ -109,8 +109,10 @@ export global Theme {
     // Both are Hanken Grotesk, the one face this build bundles (app.slint).
     // The split between the roles stays so that the two can differ again
     // without touching a single element.
-    out property <string> font: "Hanken Grotesk";
-    out property <string> font-technical: "Hanken Grotesk";
+    // Spliced: Inter carries the interface and Google Sans Code the values,
+    // the two-role split this section describes. Both are bundled (app.slint).
+    out property <string> font: "Inter";
+    out property <string> font-technical: "Google Sans Code";
     /// The scale. `fs` is the body size everything inherits; the two either
     /// side of it are the dense readout and the panel title. `xl` is for the
     /// few lines that are content rather than chrome — a project's name in a
@@ -150,13 +152,27 @@ export global Theme {
     // ── shape ────────────────────────────────────────────────────────────
     //
     // radii
-    out property <length> r-xs: 3px;
-    out property <length> r-sm: 5px;
-    out property <length> r: 7px;
-    out property <length> r-lg: 12px;
+    // Spliced: sharp editorial corners; only the larger sheets keep a hair
+    // of rounding.
+    out property <length> r-xs: 0px;
+    out property <length> r-sm: 0px;
+    out property <length> r: 2px;
+    out property <length> r-lg: 2px;
     /// The dialog sheet, and nothing smaller. A modal is the largest rounded
     /// thing in the window and wants a corner to match.
-    out property <length> r-xl: 16px;
+    out property <length> r-xl: 4px;
+
+    // ── motion ───────────────────────────────────────────────────────────
+    //
+    // Spliced's timing scale, from the transitions.dev collection: a thing
+    // closes faster than it opens, and every curve is the same ease-out.
+    // Hover and press feedback use `motion-fast`; a control changing state
+    // uses `motion-close`; a surface arriving (menu, sheet, toast) uses
+    // `motion-open`.
+    out property <duration> motion-fast: 80ms;
+    out property <duration> motion-close: 150ms;
+    out property <duration> motion-open: 250ms;
+    out property <easing> motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     // metrics
     out property <length> h: 28px;        // standard control height

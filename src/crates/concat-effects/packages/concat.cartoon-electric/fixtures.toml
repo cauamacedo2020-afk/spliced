@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+# Pinned from the GPU's own rendering of one flat colour; see each name.
+
+[[probe]]
+name = "default, a grey"
+input = [0.18, 0.18, 0.18, 1]
+expect = [0.259766, 0.283203, 0.3125, 1.0]
+
+[[probe]]
+name = "default, a warm tone"
+input = [0.8, 0.5, 0.3, 1]
+expect = [0.879395, 0.603027, 0.432373, 1.0]
+
+[[probe]]
+name = "minimum, a grey"
+at = "min"
+input = [0.18, 0.18, 0.18, 1]
+expect = [0.180054, 0.180054, 0.180054, 1.0]
+
+[[probe]]
+name = "minimum, a warm tone"
+at = "min"
+input = [0.8, 0.5, 0.3, 1]
+expect = [0.799805, 0.5, 0.300049, 1.0]
+
+[[probe]]
+name = "maximum, a grey"
+at = "max"
+input = [0.18, 0.18, 0.18, 1]
+expect = [0.312988, 0.352051, 0.400635, 1.0]
+
+[[probe]]
+name = "maximum, a warm tone"
+at = "max"
+input = [0.8, 0.5, 0.3, 1]
+expect = [0.932617, 0.671875, 0.520508, 1.0]

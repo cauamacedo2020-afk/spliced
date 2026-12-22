@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+[[case]]
+name = "default"
+chain = "highpass=f=480,lowpass=f=9000,aphaser=type=t:speed=1.02:decay=0.5,aecho=0.8:0.7:72:0.17,alimiter=limit=0.95"
+
+[[case]]
+name = "minimum"
+at = "min"
+chain = "highpass=f=120,lowpass=f=12000,aphaser=type=t:speed=0.30:decay=0.5,aecho=0.8:0.7:40:0.05,alimiter=limit=0.95"
+
+[[case]]
+name = "maximum"
+at = "max"
+chain = "highpass=f=720,lowpass=f=7000,aphaser=type=t:speed=1.50:decay=0.5,aecho=0.8:0.7:130:0.40,alimiter=limit=0.95"

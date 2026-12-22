@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.cartoon-electric"
+name = "Cartoon Electric"
+kind = "effect"
+category = "Stylize"
+shelves = ["Featured"]
+order = 10
+intensity = "amount"
+description = "Stylised cartoon lightning: jagged electric arcs flashing across the frame with a bright core and a cool glow, crackling several times a second."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+
+[[param]]
+key = "bolts"
+label = "Bolts"
+min = 1
+max = 6
+step = 1
+default = 3
+
+[[param]]
+key = "speed"
+label = "Speed"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[wgsl]
+entry = "effect.wgsl"

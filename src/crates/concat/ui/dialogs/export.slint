@@ -621,7 +621,7 @@ export component ExportDialog inherits Rectangle {
     /// A quick start and a long settle: it arrives with a swoosh and lands
     /// softly, and leaves the same way down.
     property <float> lowered: root.data.open ? 0 : 1;
-    animate lowered { duration: 380ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+    animate lowered { duration: root.data.open ? Theme.motion-open : Theme.motion-close; easing: Theme.motion-ease; }
 
     // Up while open, and while it is still sliding away after closing, so
     // the way out is seen as well as the way in.

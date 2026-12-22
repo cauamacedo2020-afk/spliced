@@ -74,7 +74,7 @@ export component SectionTabs inherits Rectangle {
             border-radius: Theme.r-sm;
             background: segment.has-hover && !tab.on ? Theme.field-hover : transparent;
 
-            animate background { duration: 120ms; }
+            animate background { duration: Theme.motion-close; }
         }
 
         HorizontalLayout {
@@ -99,7 +99,7 @@ export component SectionTabs inherits Rectangle {
                 vertical-alignment: center;
                 overflow: elide;
 
-                animate color { duration: 140ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+                animate color { duration: Theme.motion-close; easing: Theme.motion-ease; }
             }
         }
 
@@ -121,7 +121,7 @@ export component SectionTabs inherits Rectangle {
         border-radius: 1px;
         background: Theme.accent;
 
-        animate x, width { duration: 180ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        animate x, width { duration: Theme.motion-close; easing: Theme.motion-ease; }
     }
 
     FocusRing {

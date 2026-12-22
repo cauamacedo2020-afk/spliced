@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.ink-spread"
+name = "Ink Spread"
+kind = "effect"
+category = "Stylize"
+shelves = ["Featured"]
+order = 6
+intensity = "amount"
+description = "Ink bleeding across the frame: organic black blots that creep outward from a few centres with feathered, fibrous edges, darkening the picture like ink soaking into paper."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+
+[[param]]
+key = "spread"
+label = "Spread"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[[param]]
+key = "speed"
+label = "Speed"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+
+[wgsl]
+entry = "effect.wgsl"

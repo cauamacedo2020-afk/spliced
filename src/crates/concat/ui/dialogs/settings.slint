@@ -255,7 +255,7 @@ component ModelRow inherits Rectangle {
     // stops being readable — it is a thing you can have, not a thing denied.
     opacity: (root.model.installed || root.model.downloading) ? 1.0 : 0.86;
 
-    animate background, border-color { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background, border-color { duration: Theme.motion-close; easing: Theme.motion-ease; }
 
     touch := TouchArea {
         // Only an installed model is a choice. An absent one is acquired with
@@ -289,8 +289,8 @@ component ModelRow inherits Rectangle {
                         : Theme.field-active;
 
                     animate border-width, border-color {
-                        duration: 120ms;
-                        easing: cubic-bezier(0.4, 0, 0.2, 1);
+                        duration: Theme.motion-close;
+                        easing: Theme.motion-ease;
                     }
                 }
             }
@@ -449,7 +449,7 @@ component AccentSwatch inherits Rectangle {
     accessible-role: button;
     accessible-label: root.label;
 
-    animate border-color { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate border-color { duration: Theme.motion-close; easing: Theme.motion-ease; }
 
     Rectangle {
         width: 16px;
@@ -457,7 +457,7 @@ component AccentSwatch inherits Rectangle {
         border-radius: 8px;
         background: root.colour;
 
-        animate background { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        animate background { duration: Theme.motion-close; easing: Theme.motion-ease; }
 
         if root.blank: Icon {
             glyph: Glyph.plus;
@@ -486,7 +486,7 @@ component PageTab inherits Rectangle {
         : touch.has-hover ? Theme.field
         : Colors.transparent;
 
-    animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     HorizontalLayout {
         padding-left: 10px;
@@ -581,7 +581,7 @@ component ShortcutRow inherits Rectangle {
         : touch.has-hover ? Theme.field
         : Colors.transparent;
 
-    animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     // The row's press under its contents, not over them: a TouchArea
     // drawn last covers the reset, and its press then listened for a

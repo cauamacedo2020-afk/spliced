@@ -1,4 +1,16 @@
 <p align="center">
+  <img src="assets/icons/spliced_logo_256.png" alt="Spliced" width="100" />
+</p>
+
+# Spliced
+
+Spliced is a free, open-source desktop video editor for Windows and macOS, with an Editorial black-and-paper look and a larger effects library.
+
+Based on Concat (https://github.com/jub0t/concat), AGPL-3.0-or-later. Spliced is a fork of Concat and is offered under AGPL-3.0-or-later only; upstream's separate Free and Commercial licences are not offered by this fork. The upstream README follows, unchanged, as the record of the project Spliced is built on. "Concat" is upstream's name; see TRADEMARK.md.
+
+---
+
+<p align="center">
   <img src="https://cdn.jsdelivr.net/gh/jub0t/Concat@main/assets/concat-mark-dark.png" alt="Concat" width="100" />
 </p>
 

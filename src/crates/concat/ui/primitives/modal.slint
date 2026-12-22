@@ -283,7 +283,7 @@ export component Sheet inherits Rectangle {
     /// is away does not animate it back into view on the way to the new
     /// edge.
     property <float> lowered: root.open ? 0 : 1;
-    animate lowered { duration: 380ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+    animate lowered { duration: root.open ? Theme.motion-open : Theme.motion-close; easing: Theme.motion-ease; }
 
     // Up while open, and while it is still sliding away after closing, so
     // the way out is seen as well as the way in.
@@ -428,7 +428,7 @@ export component Button inherits Rectangle {
         : root.lit ? Theme.field-hover
         : Theme.field;
 
-    animate background, border-color { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background, border-color { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     property <brush> ink: root.primary ? Theme.on-accent
         : root.ghost ? (root.lit ? Theme.fg : Theme.fg-muted)
@@ -531,7 +531,7 @@ export component CopyChip inherits Rectangle {
     border-width: 1px;
     border-color: touch.has-hover ? Theme.line-strong : Theme.line;
 
-    animate background, border-color { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background, border-color { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     hidden := TextInput {
         x: 0;
@@ -710,7 +710,7 @@ export component DialogSection inherits VerticalLayout {
             : head.has-hover ? Theme.field
             : Theme.raised;
 
-        animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
         head := TouchArea {
             enabled: root.collapsible;
@@ -797,7 +797,7 @@ export component DialogSection inherits VerticalLayout {
                     border-radius: Theme.r-sm;
                     background: root.on ? Theme.accent : Theme.field-active;
 
-                    animate background { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+                    animate background { duration: Theme.motion-close; easing: Theme.motion-ease; }
 
                     Rectangle {
                         x: root.on ? parent.width - self.width - 2px : 2px;
@@ -807,7 +807,7 @@ export component DialogSection inherits VerticalLayout {
                         border-radius: Theme.r-xs;
                         background: Theme.on-accent;
 
-                        animate x { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+                        animate x { duration: Theme.motion-close; easing: Theme.motion-ease; }
                     }
 
                     TouchArea {
@@ -910,7 +910,7 @@ export component Field inherits Rectangle {
     border-color: input.has-focus ? Theme.accent : Colors.transparent;
     clip: true;
 
-    animate background, border-color { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background, border-color { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     // The text being edited, held separately from `value`.
     //

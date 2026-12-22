@@ -98,11 +98,11 @@ pub fn shown<'a>(
 
 /// The official site, which the guides and the developer docs are pages of:
 /// the same site as [`HOME`], under its own paths.
-const SITE: &str = "https://concatapp.com";
+const SITE: &str = "https://privateui.cloud";
 /// Concat's home on the web: its library and its forum.
-const HOME: &str = "https://concatapp.com/";
+const HOME: &str = "https://privateui.cloud/";
 /// The repository: the code, the issues, the releases.
-pub const REPOSITORY: &str = "https://github.com/jub0t/Concat";
+pub const REPOSITORY: &str = "https://github.com/cauamacedo2020-afk/spliced";
 
 /// Where each of the launch screen's links goes, by the name the screen
 /// sends. One table, so a moved page is one line here. Every address is a
@@ -234,8 +234,8 @@ fn default_location() -> String {
 /// and on Linux it is called what the desktop's language calls it.
 fn location_on(desktop: Option<PathBuf>, home: impl Fn(&str) -> String) -> String {
     desktop
-        .map(|desktop| desktop.join("Concat").to_string_lossy().into_owned())
-        .unwrap_or_else(|| home("Desktop/Concat"))
+        .map(|desktop| desktop.join("Spliced").to_string_lossy().into_owned())
+        .unwrap_or_else(|| home("Desktop/Spliced"))
 }
 
 /// What a project is called before anyone names it, in the interface's
@@ -676,9 +676,9 @@ mod tests {
         let home = |name: &str| format!("/home/{name}");
         assert_eq!(
             PathBuf::from(location_on(Some(PathBuf::from("/desk")), home)),
-            Path::new("/desk").join("Concat")
+            Path::new("/desk").join("Spliced")
         );
-        assert_eq!(location_on(None, home), "/home/Desktop/Concat");
+        assert_eq!(location_on(None, home), "/home/Desktop/Spliced");
     }
 
     /// The next untitled name skips every folder already there, and starts

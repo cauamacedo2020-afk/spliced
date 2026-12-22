@@ -221,7 +221,7 @@ export component Rail inherits Rectangle {
         drop-shadow-offset-y: 1px;
         drop-shadow-color: Theme.grip-edge;
 
-        animate height, background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        animate height, background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
     }
 
     touch := TouchArea {
@@ -349,7 +349,7 @@ export component HelpButton inherits Rectangle {
         border-radius: 8px;
         background: touch.has-hover ? Theme.accent-soft : Theme.field;
 
-        animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
         Text {
             x: (parent.width - self.width) / 2;
@@ -587,7 +587,7 @@ export component Check inherits Rectangle {
     background: root.checked ? Theme.accent : Theme.field-active;
     opacity: root.enabled ? 1.0 : 0.45;
 
-    animate background { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background { duration: Theme.motion-close; easing: Theme.motion-ease; }
 
     if root.checked: Icon {
         x: (parent.width - self.width) / 2;
@@ -626,7 +626,7 @@ export component Switch inherits Rectangle {
         : root.checked ? Theme.accent : Theme.field-active;
     opacity: root.enabled ? 1.0 : 0.45;
 
-    animate background { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background { duration: Theme.motion-close; easing: Theme.motion-ease; }
 
     thumb := Rectangle {
         x: root.mixed ? (parent.width - self.width) / 2
@@ -637,7 +637,7 @@ export component Switch inherits Rectangle {
         border-radius: Theme.r-xs;
         background: Theme.on-accent;
 
-        animate x { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        animate x { duration: Theme.motion-close; easing: Theme.motion-ease; }
     }
 
     touch := TouchArea {
@@ -698,7 +698,7 @@ export component ResetButton inherits Rectangle {
     background: touch.has-hover && root.dirty ? Theme.field-hover : Theme.field;
     opacity: root.dirty ? 1.0 : 0.4;
 
-    animate background { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
     Icon {
         glyph: Glyph.reset;
@@ -750,7 +750,7 @@ export component SearchField inherits Rectangle {
     border-width: 1px;
     border-color: input.has-focus ? Theme.accent : Colors.transparent;
 
-    animate background, border-color { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    animate background, border-color { duration: Theme.motion-close; easing: Theme.motion-ease; }
 
     // Under everything, so the pointer can light the field without taking
     // a click from the input or the clear button.
@@ -934,7 +934,7 @@ export component ColourField inherits HorizontalLayout {
             border-width: 1px;
             border-color: input.has-focus ? Theme.accent : Colors.transparent;
 
-            animate background, border-color { duration: 100ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+            animate background, border-color { duration: Theme.motion-fast; easing: Theme.motion-ease; }
 
             HorizontalLayout {
                 Rectangle {
