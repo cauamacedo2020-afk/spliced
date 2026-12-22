@@ -108,7 +108,11 @@ fn cache_dir() -> PathBuf {
 
 /// The current user's cache folder, by each system's convention.
 fn user_cache_base() -> Option<PathBuf> {
-    let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let var = |name: &str| {
+        std::env::var_os(name)
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+    };
     if cfg!(target_os = "macos") {
         var("HOME").map(|home| home.join("Library").join("Caches"))
     } else if cfg!(windows) {
@@ -185,7 +189,9 @@ fn draw(bytes: &[u8], folder: Option<&Path>) -> std::result::Result<Vec<u8>, Str
             Some("jpeg") => Some(ImageKind::JPEG(std::sync::Arc::new(data))),
             Some("gif") => Some(ImageKind::GIF(std::sync::Arc::new(data))),
             Some("webp") => Some(ImageKind::WEBP(std::sync::Arc::new(data))),
-            Some("svg") => resvg::usvg::Tree::from_data(&data, opts).ok().map(ImageKind::SVG),
+            Some("svg") => resvg::usvg::Tree::from_data(&data, opts)
+                .ok()
+                .map(ImageKind::SVG),
             _ => None,
         }
     });
@@ -282,7 +288,10 @@ mod tests {
         dot.fill(resvg::tiny_skia::Color::from_rgba8(255, 0, 0, 255));
         std::fs::write(base.join("secret.png"), dot.encode_png().unwrap()).unwrap();
         let absolute = base.join("secret.png").to_string_lossy().into_owned();
-        for (n, href) in ["../secret.png".to_owned(), absolute].into_iter().enumerate() {
+        for (n, href) in ["../secret.png".to_owned(), absolute]
+            .into_iter()
+            .enumerate()
+        {
             let svg = dir.join(format!("outside-{n}.svg"));
             std::fs::write(
                 &svg,
@@ -315,7 +324,11 @@ mod tests {
         let dir = cache_dir();
         assert!(dir.ends_with("spliced/svg"), "{}", dir.display());
         if user_cache_base().is_some() {
-            assert!(!dir.starts_with(std::env::temp_dir()) || cfg!(windows), "{}", dir.display());
+            assert!(
+                !dir.starts_with(std::env::temp_dir()) || cfg!(windows),
+                "{}",
+                dir.display()
+            );
         }
         #[cfg(unix)]
         {

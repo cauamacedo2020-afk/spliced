@@ -427,7 +427,11 @@ pub fn manifest_signature_url(tag: &str) -> String {
 
 /// Checks that `signature` (base64, as the `.sig` file holds it) is
 /// `key`'s (base64) Ed25519 signature over `manifest`.
-pub fn verify_manifest_signature(manifest: &[u8], signature: &str, key: &str) -> Result<(), String> {
+pub fn verify_manifest_signature(
+    manifest: &[u8],
+    signature: &str,
+    key: &str,
+) -> Result<(), String> {
     use base64::Engine as _;
     let decode = |text: &str, what: &str| {
         base64::engine::general_purpose::STANDARD
@@ -450,8 +454,9 @@ pub fn manifest_url(tag: &str) -> String {
 pub fn fetch_package(release: &Release, kind: PackageKind) -> Result<Package, String> {
     let manifest = get_text(&manifest_url(&release.tag))?;
     if let Some(key) = MANIFEST_PUBLIC_KEY {
-        let signature = get_text(&manifest_signature_url(&release.tag))
-            .map_err(|error| format!("the release manifest's signature could not be read: {error}"))?;
+        let signature = get_text(&manifest_signature_url(&release.tag)).map_err(|error| {
+            format!("the release manifest's signature could not be read: {error}")
+        })?;
         verify_manifest_signature(manifest.as_bytes(), &signature, key)?;
     }
     package_from_manifest(
