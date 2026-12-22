@@ -190,6 +190,10 @@ i-slint-renderer-skia = { path = "patches/i-slint-renderer-skia" }
 # libraries with one CPU backend per x86_64 generation chosen at run time
 # (see patches/README.md, and GGML_BACKEND_DL in build-app.yml). 0.15.0
 # exactly; bump it with whisper-rs, re-applying the change.
+# bindgen 0.73.2, as published, asking for prettyplease 0.3: 0.3 is the
+# one built on syn 3, which bindgen 0.73 parses with, and with 0.2 it does
+# not compile.
+bindgen = { path = "patches/bindgen" }
 whisper-rs-sys = { path = "patches/whisper-rs-sys" }
 # wgpu's hardware layer, as published, with its Vulkan memory gates reading
 # the heap an allocation lands in: a buffer the CPU writes is no longer
