@@ -49,26 +49,31 @@ TABLES = {
     "pocket": CRATES / "concat-speech" / "src" / "pocket.rs",
 }
 
+# The repository whose releases carry the app's bundles. The bundles'
+# download URLs in the release manifest point here; REPO above stays the
+# model mirror's repository, which the engine's models.rs must agree with.
+BINARIES_REPO = "cauamacedo2020-afk/spliced"
+
 # The bundles a release publishes, as build-app.yml and mobile.yml name
 # them: platform, architecture, the kind of file, and its name with the
 # version to fill in. Installers and binaries, never an archive of a
 # folder - a person downloads the thing they run.
 BUNDLES = [
-    ("macos", "arm64", "dmg", "Concat-{v}-macos-arm64.dmg"),
-    ("macos", "x86_64", "dmg", "Concat-{v}-macos-x86_64.dmg"),
-    ("linux", "x86_64", "deb", "Concat-{v}-linux-x86_64.deb"),
-    ("linux", "x86_64", "rpm", "Concat-{v}-linux-x86_64.rpm"),
-    ("linux", "x86_64", "appimage", "Concat-{v}-x86_64.AppImage"),
-    ("linux", "x86_64", "pacman", "Concat-{v}-linux-x86_64.pkg.tar.zst"),
-    ("linux", "aarch64", "deb", "Concat-{v}-linux-aarch64.deb"),
-    ("linux", "aarch64", "rpm", "Concat-{v}-linux-aarch64.rpm"),
-    ("linux", "aarch64", "appimage", "Concat-{v}-aarch64.AppImage"),
-    ("linux", "aarch64", "pacman", "Concat-{v}-linux-aarch64.pkg.tar.zst"),
-    ("windows", "x86_64", "setup", "Concat-{v}-windows-x86_64-setup.exe"),
-    ("windows", "x86_64", "msi", "Concat-{v}-windows-x86_64.msi"),
-    ("windows", "aarch64", "setup", "Concat-{v}-windows-aarch64-setup.exe"),
-    ("windows", "aarch64", "msi", "Concat-{v}-windows-aarch64.msi"),
-    ("android", "arm64", "apk", "Concat-{v}-android-arm64.apk"),
+    ("macos", "arm64", "dmg", "Spliced-{v}-macos-arm64.dmg"),
+    ("macos", "x86_64", "dmg", "Spliced-{v}-macos-x86_64.dmg"),
+    ("linux", "x86_64", "deb", "Spliced-{v}-linux-x86_64.deb"),
+    ("linux", "x86_64", "rpm", "Spliced-{v}-linux-x86_64.rpm"),
+    ("linux", "x86_64", "appimage", "Spliced-{v}-x86_64.AppImage"),
+    ("linux", "x86_64", "pacman", "Spliced-{v}-linux-x86_64.pkg.tar.zst"),
+    ("linux", "aarch64", "deb", "Spliced-{v}-linux-aarch64.deb"),
+    ("linux", "aarch64", "rpm", "Spliced-{v}-linux-aarch64.rpm"),
+    ("linux", "aarch64", "appimage", "Spliced-{v}-aarch64.AppImage"),
+    ("linux", "aarch64", "pacman", "Spliced-{v}-linux-aarch64.pkg.tar.zst"),
+    ("windows", "x86_64", "setup", "Spliced-{v}-windows-x86_64-setup.exe"),
+    ("windows", "x86_64", "msi", "Spliced-{v}-windows-x86_64.msi"),
+    ("windows", "aarch64", "setup", "Spliced-{v}-windows-aarch64-setup.exe"),
+    ("windows", "aarch64", "msi", "Spliced-{v}-windows-aarch64.msi"),
+    ("android", "arm64", "apk", "Spliced-{v}-android-arm64.apk"),
 ]
 
 
@@ -336,7 +341,7 @@ def release_manifest(version: str, tag: str, bundles: pathlib.Path | None) -> di
         file = stem.format(v=version)
         entry = {
             "file": file,
-            "url": asset_url(tag, file),
+            "url": f"https://github.com/{BINARIES_REPO}/releases/download/{tag}/{file}",
         }
         if bundles is not None:
             path = bundles / file
