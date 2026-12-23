@@ -320,6 +320,28 @@ jobs:
         if: matrix.platform == 'macos'
         run: |
           set -euo pipefail
+          # The Intel image puts python.org's Python in
+          # /Library/Frameworks/Python.framework and links it into
+          # /usr/local/bin, which is also Homebrew's prefix there. When an
+          # upgrade of dav1d builds meson, meson brings python@3.15, and
+          # linking it stops on the image's /usr/local/bin/idle3.15
+          # ("already exists"): brew install then exits 1 although dav1d
+          # itself was installed (macos-x86_64, release run 51307411044).
+          # `brew install --overwrite` does not help, since Homebrew does
+          # not pass it on to dependencies. So the links into python.org's
+          # framework go first, and only those: a link Homebrew made points
+          # into its Cellar, and Homebrew replaces its own. Apple silicon
+          # keeps Homebrew in /opt/homebrew, apart from those links.
+          prefix=$(brew --prefix)
+          for link in "$prefix"/bin/* "$prefix"/share/man/man1/*; do
+            [ -L "$link" ] || continue
+            case "$(readlink "$link")" in
+              /Library/Frameworks/Python.framework/*)
+                echo "Removing python.org link $link -> $(readlink "$link")"
+                rm -f "$link"
+                ;;
+            esac
+          done
           brew install cmake dylibbundler pkgconf nasm libvpx svt-av1 opus dav1d
           echo "versions=$(brew list --versions libvpx svt-av1 opus dav1d | shasum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - name: FFmpeg for macOS (cached)
