@@ -318,27 +318,43 @@ jobs:
       - name: Codec libraries (macOS)
         id: codecs
         if: matrix.platform == 'macos'
+        env:
+          # Keep what the runner image already has. Homebrew no longer
+          # builds bottles for Intel, so every upgrade there is compiled
+          # from source: in release run 51332203730, upgrading cmake,
+          # pkgconf, dav1d and dav1d's dependencies took most of an hour.
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
         run: |
           set -euo pipefail
-          # The Intel image puts python.org's Python in
-          # /Library/Frameworks/Python.framework and links it into
-          # /usr/local/bin, which is also Homebrew's prefix there. When an
-          # upgrade of dav1d builds meson, meson brings python@3.15, and
-          # linking it stops on the image's /usr/local/bin/idle3.15
-          # ("already exists"): brew install then exits 1 although dav1d
-          # itself was installed (macos-x86_64, release run 51307411044).
-          # `brew install --overwrite` does not help, since Homebrew does
-          # not pass it on to dependencies. So the links into python.org's
-          # framework go first, and only those: a link Homebrew made points
-          # into its Cellar, and Homebrew replaces its own. Apple silicon
-          # keeps Homebrew in /opt/homebrew, apart from those links.
+          # The Intel image installs python.org's Python in
+          # /Library/Frameworks/Python.framework, and its command-line tools
+          # put links to it in /usr/local/bin, which is also Homebrew's
+          # prefix there. Those links are relative
+          # (../../../Library/Frameworks/Python.framework/...), so matching
+          # the target only as an absolute path, as dbe629c did, removed
+          # nothing: when dav1d was upgraded, meson brought python@3.15,
+          # linking it stopped on /usr/local/bin/idle3.15, and brew install
+          # exited 1 although every library was installed.
+          # HOMEBREW_NO_INSTALL_UPGRADE keeps the installed dav1d, so
+          # python@3.15 is not pulled in at all; the links are still removed,
+          # in case a formula that needs Python is ever installed fresh.
+          # A link is removed only when it resolves into python.org's
+          # framework: links Homebrew made point into its Cellar, and
+          # Homebrew replaces its own. Apple silicon keeps Homebrew in
+          # /opt/homebrew, apart from those links.
           prefix=$(brew --prefix)
           for link in "$prefix"/bin/* "$prefix"/share/man/man1/*; do
             [ -L "$link" ] || continue
-            case "$(readlink "$link")" in
-              /Library/Frameworks/Python.framework/*)
-                echo "Removing python.org link $link -> $(readlink "$link")"
-                rm -f "$link"
+            target=$(readlink "$link")
+            case "$target" in
+              /*) resolved=$target ;;
+              *) resolved="$(dirname "$link")/$target" ;;
+            esac
+            case "$resolved" in
+              *"/Library/Frameworks/Python.framework/"* | *"/Library/Frameworks/PythonT.framework/"*)
+                echo "Removing python.org link $link -> $target"
+                rm -f "$link" || sudo rm -f "$link"
                 ;;
             esac
           done
