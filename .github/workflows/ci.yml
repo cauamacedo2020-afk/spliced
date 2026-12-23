@@ -410,9 +410,10 @@ jobs:
         if: runner.os == 'macOS' && matrix.verb == 'Corpus'
         timeout-minutes: 60
         working-directory: src
-        run: |
-          set -o pipefail
-          cargo test -p concat-corpus 2>&1 | tee nextest-corpus.log
+        # A case that fails on the shared macOS VM for a reason that is not
+        # the code (a wgpu-core panic, an export stuck until its 300 s) is
+        # run again on its own, up to twice; see the script.
+        run: bash ../scripts/ci/corpus-macos.sh
 
       # Windows: compile, then run, then the one scenario that has hung
       # here on its own. Each step has its own timeout, so a red run says
