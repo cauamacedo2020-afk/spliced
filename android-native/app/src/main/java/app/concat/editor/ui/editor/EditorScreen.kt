@@ -562,7 +562,8 @@ private fun Transport(
             IconAction(ConcatIcons.Undo, stringResource(R.string.studio_undo), onUndo, enabled = canUndo, size = 20.dp, box = 36.dp)
             IconAction(ConcatIcons.Redo, stringResource(R.string.studio_redo), onRedo, enabled = canRedo, size = 20.dp, box = 36.dp)
             IconAction(ConcatIcons.Maximize, stringResource(if (fullscreen) R.string.phoneEditor_leaveFullScreen else R.string.phoneEditor_fullScreen), onFullscreen, size = 18.dp, box = 36.dp,
-                tint = if (fullscreen) ConcatColors.accent else ConcatColors.fg)
+                tint = if (fullscreen) ConcatColors.onAccent else ConcatColors.fg,
+                modifier = if (fullscreen) Modifier.background(ConcatColors.accent, CircleShape) else Modifier)
         }
     }
 }

@@ -485,7 +485,7 @@ fun Timeline(
             }
             if (main != null) drawMainExtras(measurer, words, glyphs, media, view, main, selected, cover, ::x)
 
-            // The selection: a thick lime frame and chunky white handles.
+            // The selection: a thick frame in the accent and chunky white handles.
             val chosen = view.clip(selected)
             if (chosen != null && moving?.clipId != chosen.id) {
                 layout.rows.getOrNull(layout.rowOfTrack(chosen.trackId))?.let { row ->
@@ -523,7 +523,7 @@ fun Timeline(
 
         drawRuler(measurer, position, scale, centre)
 
-        // The playhead: a 2dp lime line with a knob that springs under a finger.
+        // The playhead: a 2dp line in the accent, with a knob that springs under a finger.
         val head = ConcatColors.accent
         val knobY = RULER.toPx() - 7.dp.toPx()
         drawLine(head, Offset(centre, knobY), Offset(centre, size.height), strokeWidth = 2.dp.toPx())
@@ -854,15 +854,15 @@ private fun DrawScope.drawWaveform(media: MediaCache, projectPath: String, file:
     }
 }
 
-/** The selected clip's frame: 3dp lime, white handles outside each end, and its length. */
+/** The selected clip's frame: 3dp of the accent, white handles outside each end, and its length. */
 private fun DrawScope.drawSelection(measurer: TextMeasurer, clip: Clip, left: Float, right: Float, row: LaneRow, alpha: Float) {
     if (right < -HANDLE.toPx() || left > size.width + HANDLE.toPx()) return
     val stroke = 3.dp.toPx()
     val top = row.top - stroke / 2f
     val bottom = row.bottom + stroke / 2f
-    val lime = ConcatColors.accent.copy(alpha = alpha)
+    val frame = ConcatColors.accent.copy(alpha = alpha)
     drawRoundRect(
-        lime,
+        frame,
         Offset(left, top),
         Size(max(2f, right - left), bottom - top),
         CornerRadius(2.dp.toPx()),
@@ -971,15 +971,17 @@ private fun DrawScope.drawMainExtras(
         if (cx < -20 || cx > size.width + 20) continue
         val s = CUT_BUTTON.toPx()
         val has = transitions.any { it.start <= b.start + 1e-3 && it.end >= b.start - 1e-3 }
+        // A cut that has a transition is filled with the accent; one without
+        // is a raised chip, so the two stay apart without a hue.
         drawRoundRect(
-            if (has) ConcatColors.accent else Color.White,
+            if (has) ConcatColors.accent else ConcatColors.raised,
             Offset(cx - s / 2, main.centre - s / 2),
             Size(s, s),
             CornerRadius(5.dp.toPx()),
         )
         drawRoundRect(ConcatColors.page.copy(alpha = 0.5f), Offset(cx - s / 2, main.centre - s / 2), Size(s, s), CornerRadius(5.dp.toPx()), style = Stroke(1.dp.toPx()))
         val g = 14.dp.toPx()
-        glyph(glyphs.transition, Offset(cx - g / 2, main.centre - g / 2), g, ConcatColors.onAccent)
+        glyph(glyphs.transition, Offset(cx - g / 2, main.centre - g / 2), g, if (has) ConcatColors.onAccent else ConcatColors.fg)
     }
 
     // "+" after the last clip: more media.

@@ -71,16 +71,18 @@ fun IconAction(
     box: Dp = 40.dp,
 ) {
     Box(
-        modifier
+        Modifier
             .size(box)
             .clip(CircleShape)
+            // After the size and the clip, so a caller's background fills the round box.
+            .then(modifier)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
             .alpha(if (enabled) 1f else 0.35f),
         contentAlignment = Alignment.Center,
     ) { ConcatIcon(icon, tint = tint, size = size, label = label) }
 }
 
-/** The primary action: solid lime, dark ink. */
+/** The primary action: solid off-white, dark ink. */
 @Composable
 fun AccentButton(
     text: String,
@@ -131,7 +133,7 @@ fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** A choice among a few: lime outline and text when picked. */
+/** A choice among a few: the accent's outline, wash and text when picked. */
 @Composable
 fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val shape = RoundedCornerShape(16.dp)
@@ -150,7 +152,7 @@ fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: M
     }
 }
 
-/** A labelled slider with its value on the right, lime on a dark rail. */
+/** A labelled slider with its value on the right, the accent on a dark rail. */
 @Composable
 fun ValueSlider(
     label: String,
@@ -263,6 +265,9 @@ fun ToolButton(
             .widthIn(min = width)
             .fillMaxHeight()
             .clip(RoundedCornerShape(Radii.md))
+            // The open tool sits on a raised chip: in a monochrome palette
+            // the accent is the text colour, so colour alone cannot say "active".
+            .then(if (active) Modifier.background(ConcatColors.raised) else Modifier)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = true, color = ConcatColors.accent),
