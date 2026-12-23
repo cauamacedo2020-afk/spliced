@@ -55,20 +55,22 @@ default = 0
 [wgsl]
 entry = "effect.wgsl"
 
-# The halo is the bright light, taken at a quarter of the layer's pixels,
-# blurred across and then down by one Gaussian. Every pass is a quarter
-# both ways, so the blur is round and its cost held (see effect.wgsl).
+# The halo is the bright light, taken at a quarter of the layer's pixels or
+# fewer, blurred across and then down by one Gaussian of 17 taps. Every pass
+# shrinks alike, so the blur is round; the wider the radius, the smaller the
+# passes, so the 17 taps stay close enough together to read the Gaussian
+# without gaps (see effect.wgsl).
 [[wgsl.pass]]
 target = "light"
-shrink = ["4", "4"]
+shrink = ["max(4, radius * 1.5)", "max(4, radius * 1.5)"]
 
 [[wgsl.pass]]
 target = "blur_h"
-shrink = ["4", "4"]
+shrink = ["max(4, radius * 1.5)", "max(4, radius * 1.5)"]
 
 [[wgsl.pass]]
 target = "blur_v"
-shrink = ["4", "4"]
+shrink = ["max(4, radius * 1.5)", "max(4, radius * 1.5)"]
 
 [card]
 params = { amount = 75, threshold = 38 }
