@@ -771,11 +771,19 @@ jobs:
             codesign --force --deep -s - "$app"
           fi
 
+          # hdiutil puts the *contents* of -srcfolder at the root of the
+          # image, so Spliced.app passed directly opened as a bare Contents/
+          # folder, with no app to drag. The bundle goes into a folder of its
+          # own instead, next to an Applications shortcut to drag it onto.
+          dmg_root=$(mktemp -d)
+          ditto "$app" "$dmg_root/$app"
+          ln -s /Applications "$dmg_root/Applications"
+
           # hdiutil on GitHub's macOS runners sometimes finds the image
           # "Resource busy" - Spotlight or XProtect still on the folder - and
           # that failed a whole bundle run. Tried again, a few seconds apart.
           for attempt in 1 2 3 4 5; do
-            if hdiutil create -volname Spliced -srcfolder "$app" -ov -format UDZO "$dmg"; then
+            if hdiutil create -volname Spliced -srcfolder "$dmg_root" -ov -format UDZO "$dmg"; then
               break
             fi
             if [ "$attempt" = 5 ]; then
@@ -785,6 +793,18 @@ jobs:
             echo "hdiutil failed (try $attempt); again in $((attempt * 5)) s"
             sleep $((attempt * 5))
           done
+          rm -rf "$dmg_root"
+
+          # Open the image the way a person would, and fail the build if
+          # Spliced.app or the Applications shortcut is not at its root.
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
+          ls -la "$mnt"
+          ok=1
+          [ -d "$mnt/$app/Contents/MacOS" ] || { echo "::error::$app is not at the root of $dmg"; ok=0; }
+          [ "$(readlink "$mnt/Applications" || true)" = /Applications ] || { echo "::error::the Applications shortcut is not at the root of $dmg"; ok=0; }
+          hdiutil detach "$mnt"
+          [ "$ok" = 1 ] || exit 1
 
           if [ -n "${APPLE_ID}" ] && [ -n "${TEAM_ID}" ] && [ -n "${APP_PASSWORD}" ] && [ -n "${IDENTITY}" ]; then
             codesign --force --timestamp -s "$IDENTITY" "$dmg"
