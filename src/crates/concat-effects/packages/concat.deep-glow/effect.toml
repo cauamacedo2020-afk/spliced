@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.deep-glow"
+name = "Deep Glow"
+kind = "effect"
+category = "Light"
+shelves = ["Featured", "Light & Shadow"]
+order = 8
+intensity = "amount"
+description = "Cinematic deep glow: only the highlights above the threshold bloom, spread wide and softly, with a faint warm halation at the edge of the glow."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 55
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "%"
+min = 10
+max = 95
+step = 1
+default = 60
+
+[[param]]
+key = "radius"
+label = "Radius"
+unit = "%"
+min = 4
+max = 100
+step = 1
+default = 40
+
+[wgsl]
+entry = "effect.wgsl"
+
+[[wgsl.pass]]
+target = "light"
+shrink = ["4", "4"]
+
+[[wgsl.pass]]
+target = "blur_h"
+shrink = ["4", "4"]
+
+[[wgsl.pass]]
+target = "blur_v"
+shrink = ["4", "4"]

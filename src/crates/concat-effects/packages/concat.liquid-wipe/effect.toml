@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.liquid-wipe"
+name = "Liquid Wipe"
+kind = "transition"
+category = "Dissolve"
+order = 31
+description = "Liquid blobs swell and merge across the frame, uncovering the next shot with glossy, rounded edges like ink or water spreading."
+
+[[param]]
+key = "scale"
+label = "Blob Scale"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 45
+
+[[param]]
+key = "softness"
+label = "Softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 25
+
+[transition]
+entry = "effect.wgsl"
+fallback = "cross-fade"
+xfade = "dissolve"

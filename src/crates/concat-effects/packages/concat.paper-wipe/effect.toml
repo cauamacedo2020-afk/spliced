@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.paper-wipe"
+name = "Paper Wipe"
+kind = "transition"
+category = "Wipe"
+order = 30
+description = "A sheet of paper is pulled across the frame: a torn, fibrous edge with a pale paper lip and a soft shadow reveals the next shot."
+
+[[param]]
+key = "roughness"
+label = "Roughness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 45
+
+[[param]]
+key = "direction"
+label = "Direction"
+type = "enum"
+values = [0, 1]
+labels = ["Left to Right", "Right to Left"]
+min = 0
+max = 1
+step = 1
+default = 0
+
+[transition]
+entry = "effect.wgsl"
+fallback = "cross-fade"
+xfade = "wipeleft"

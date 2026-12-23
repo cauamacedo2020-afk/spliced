@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+[effect]
+id = "concat.whoosh-sweep"
+name = "Whoosh Sweep"
+kind = "audio"
+category = "Space"
+order = 30
+intensity = "amount"
+description = "Transition whoosh tone: the sound is swept through a moving band with a short airy tail, the way a whoosh carries a cut from one shot to the next."
+
+[[param]]
+key = "amount"
+label = "Sweep"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+
+[[param]]
+key = "space"
+label = "Tail"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 35
+
+[ffmpeg]
+let = [
+  "sweep = clamp(amount, 0, 100) / 100",
+  "tail = clamp(space, 0, 100) / 100",
+]
+chain = "highpass=f={round(120 + 600 * sweep)},lowpass=f={round(12000 - 5000 * sweep)},aphaser=type=t:speed={fixed(0.3 + 1.2 * sweep, 2)}:decay=0.5,aecho=0.8:0.7:{round(40 + 90 * tail)}:{fixed(0.05 + 0.35 * tail, 2)},alimiter=limit=0.95"

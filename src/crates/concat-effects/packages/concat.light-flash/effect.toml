@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.light-flash"
+name = "Light Flash"
+kind = "transition"
+category = "Light"
+order = 32
+description = "A light transition: a soft flash blooms from the centre and washes the cut in warm or white light, with the two shots crossing under the glare."
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 10
+max = 100
+step = 1
+default = 80
+
+[[param]]
+key = "warmth"
+label = "Warmth"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+
+[transition]
+entry = "effect.wgsl"
+fallback = "cross-fade"
+xfade = "fadewhite"

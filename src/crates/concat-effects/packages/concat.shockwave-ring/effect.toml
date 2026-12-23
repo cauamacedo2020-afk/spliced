@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+# SPDX-FileCopyrightText: 2026 Spliced contributors
+
+
+format = 2
+
+[effect]
+id = "concat.shockwave-ring"
+name = "Shockwave Ring"
+kind = "effect"
+category = "Distort"
+shelves = ["Featured", "Shake & Motion"]
+order = 7
+intensity = "amount"
+description = "A shockwave ring expanding from the centre of the frame: the picture bends outward along a circular front with a bright rim, then settles."
+
+[[param]]
+key = "amount"
+label = "Strength"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[[param]]
+key = "radius"
+label = "Radius"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 45
+
+[[param]]
+key = "width"
+label = "Width"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+
+[wgsl]
+entry = "effect.wgsl"
