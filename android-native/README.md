@@ -63,8 +63,8 @@ instead of running on the in-memory stand-in.
 
 ## Design
 
-The look follows the design notes (MOBILE_DESIGN.md): the desktop's dark theme with
-the lime accent, and a phone editor's layout: preview on top, timeline
+The look follows the design notes (MOBILE_DESIGN.md): the desktop's monochrome dark theme, with an off-white
+accent (`#FAFAFA`) on a near-black background (`#09090B`), and a phone editor's layout: preview on top, timeline
 below, tools along the bottom.
 
 - `ui/theme/Theme.kt`: the tokens from `src/crates/concat/ui/theme/dark.slint`

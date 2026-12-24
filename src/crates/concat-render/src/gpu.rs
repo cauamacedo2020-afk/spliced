@@ -1403,6 +1403,10 @@ pub struct WgpuCompositor {
     /// (see [`crate::memory::ran_out`]); shared with siblings, which are on
     /// the same device.
     memory_said: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Held while this compositor polls its device, so one thread polls it
+    /// at a time; see [`WgpuCompositor::poll_device`]. Shared with siblings,
+    /// which are on the same device.
+    polling: std::sync::Arc<std::sync::Mutex<()>>,
     /// Frames [`Compositor::submit`] started, oldest first, on their way
     /// back; see [`Compositor::collect`].
     in_flight: std::collections::VecDeque<Readback>,
@@ -1855,6 +1859,7 @@ impl WgpuCompositor {
         sibling.hung = std::sync::Arc::clone(&self.hung);
         sibling.lost_reason = std::sync::Arc::clone(&self.lost_reason);
         sibling.memory_said = std::sync::Arc::clone(&self.memory_said);
+        sibling.polling = std::sync::Arc::clone(&self.polling);
         sibling
     }
 
@@ -2334,6 +2339,7 @@ impl WgpuCompositor {
             work,
             uncaught: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
             memory_said: std::sync::Arc::default(),
+            polling: std::sync::Arc::default(),
             in_flight: std::collections::VecDeque::new(),
             spare: Vec::new(),
             planar: None,
@@ -2360,6 +2366,24 @@ impl WgpuCompositor {
     /// every wait the compositor makes, so none of them can hang an export.
     fn wait(&self) -> Result<(), wgpu::PollError> {
         self.wait_for(None, DEVICE_WAIT, true)
+    }
+
+    /// Polls the device, one thread at a time on it. wgpu 30 reads the
+    /// fence and then whether its queue still has work, and asserts when
+    /// the queue is empty but the fence is behind the submission waited
+    /// for. Another thread's poll of the same device can retire that work
+    /// between the two reads: six compositors drawing at once on Windows'
+    /// WARP adapter panicked their threads that way, and the Windows tests
+    /// failed on it. Every poll the compositors on a device make comes
+    /// through here, under the one lock they share.
+    fn poll_device(&self, poll_type: wgpu::PollType) -> Result<wgpu::PollStatus, wgpu::PollError> {
+        // The lock guards no data, so a thread that panicked while polling
+        // leaves nothing broken behind it.
+        let _polling = self
+            .polling
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        self.device.poll(poll_type)
     }
 
     /// Waits for `submission` - everything so far when `None` - for at
@@ -2389,7 +2413,7 @@ impl WgpuCompositor {
         let mut overdue = None;
         loop {
             let look = std::time::Instant::now();
-            match self.device.poll(wgpu::PollType::Wait {
+            match self.poll_device(wgpu::PollType::Wait {
                 submission_index: submission.clone(),
                 timeout: Some(WAIT_SLICE.min(limit)),
             }) {
@@ -2495,7 +2519,7 @@ impl WgpuCompositor {
                     {
                         return None;
                     }
-                    let _ = self.device.poll(wgpu::PollType::Poll);
+                    let _ = self.poll_device(wgpu::PollType::Poll);
                 }
             }
         }
